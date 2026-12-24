@@ -45,20 +45,53 @@ This repository keeps the base image lean (**~85.3 MiB free `/overlay`**, **~329
 
 ---
 
-## Flashing
+## Installation
 
-1. Download **`milkflint-jio6j01-1.0.0b11-r33553-be3d18fc70-mediatek-filogic-jiorouter_ax6000-jidu6j01-squashfs-sysupgrade.bin`** from [**Releases**](https://github.com/Baibhav253/milkflint-jio6j01/releases/latest).
-2. *(Optional)* Verify SHA-256 on Windows PowerShell:
-   ```powershell
-   Get-FileHash .\milkflint-jio6j01-*.bin -Algorithm SHA256
-   ```
-   Expected (`v1.0.0b11-r2`):
-   ```text
-   457a9c5015b4188f92729fcfa114e916e0a171373e92f931cfd362f8795fb877
-   ```
-3. Open **System → Backup / Flash Firmware → Flash image** in LuCI and upload the `.bin` file.
-4. Untick **Keep settings** when coming from stock OpenWrt or another firmware; leave it ticked when upgrading between builds from this repo.
-5. Wait **2–3 minutes** without removing power, then open **`http://192.168.1.1/`** and set an admin password under **System → Admin Password**.
+### 1. Download & Verify
+
+Download **`milkflint-jio6j01-1.0.0b11-r33553-be3d18fc70-mediatek-filogic-jiorouter_ax6000-jidu6j01-squashfs-sysupgrade.bin`** and `SHA256SUMS` from [**Releases**](https://github.com/Baibhav253/milkflint-jio6j01/releases/latest).
+
+**Verify SHA-256 (Windows PowerShell):**
+```powershell
+Get-FileHash .\milkflint-jio6j01-*.bin -Algorithm SHA256
+```
+
+**Verify SHA-256 (Linux / macOS):**
+```sh
+sha256sum -c SHA256SUMS
+```
+
+Expected (`v1.0.0b11-r2`):
+```text
+457a9c5015b4188f92729fcfa114e916e0a171373e92f931cfd362f8795fb877
+```
+
+### 2. Flash via Web UI
+
+| Currently on | Where to go | Action |
+|---|---|---|
+| **Official OpenWrt** | **System → Backup / Flash Firmware → Flash image** | Upload the `.bin` · **uncheck** Keep settings · flash |
+| **Older `MilkFlint-Jio6J01`** | **System → Upgrade → A file of your own** | Upload the `.bin` · **leave Keep settings checked** · flash |
+
+Wait **2–3 minutes** without removing power. Open **`http://192.168.1.1/`** and set an admin password under **System → Admin Password** (blank on fresh install).
+
+### 3. Flash via SSH *(optional)*
+
+**Clean install (from stock OpenWrt or another firmware):**
+```sh
+scp -O milkflint-jio6j01-*-jiorouter_ax6000-jidu6j01-squashfs-sysupgrade.bin root@192.168.1.1:/tmp/
+ssh root@192.168.1.1
+cat /tmp/sysinfo/board_name    # must print: jiorouter,ax6000-jidu6j01
+sysupgrade -T /tmp/milkflint-jio6j01-*-jiorouter_ax6000-jidu6j01-squashfs-sysupgrade.bin
+sysupgrade -n /tmp/milkflint-jio6j01-*-jiorouter_ax6000-jidu6j01-squashfs-sysupgrade.bin
+```
+
+**Upgrade keeping settings (from an older `MilkFlint-Jio6J01` build):**
+```sh
+sysupgrade /tmp/milkflint-jio6j01-*-jiorouter_ax6000-jidu6j01-squashfs-sysupgrade.bin
+```
+
+SSH disconnects during flash — this is normal. Wait **2–3 minutes** for reboot.
 
 ---
 
