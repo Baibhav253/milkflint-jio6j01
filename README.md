@@ -16,7 +16,7 @@
 
 ---
 
-Unofficial `JIDU6J01` build configuration for [**OddBlueDog/openwrt** (MilkFlint)](https://github.com/OddBlueDog/openwrt) (`milkflint-25.12`, OpenWrt `25.12.7` `r33553-be3d18fc70`). All firmware code, `milkflintd`, `milkflint-dns`, `mt76` patches, `cake_mq`, and web UI belong to **OddBlueDog** and the **OpenWrt** project.
+Custom `JIDU6J01` build configuration for [**OddBlueDog/openwrt** (MilkFlint)](https://github.com/OddBlueDog/openwrt) (`milkflint-25.12`, OpenWrt `25.12.7` `r33553-be3d18fc70`). All firmware code, `milkflintd`, `milkflint-dns`, `mt76` patches, `cake_mq`, and web UI belong to **OddBlueDog** and the **OpenWrt** project.
 
 This repository keeps the base image lean (**~85.3 MiB free `/overlay`**, **~329 MB available RAM**) by baking in core services and **LuCI**, while leaving heavier optional packages install-on-demand via `apk`.
 
@@ -46,8 +46,6 @@ This repository keeps the base image lean (**~85.3 MiB free `/overlay`**, **~329
 ---
 
 ## Flashing
-
-> **Safety:** Use only **`squashfs-sysupgrade.bin`**. Do not touch `BL2`, `FIP`, `u-boot-env`, `Factory`, or `MFG` — leaving those intact keeps factory Wi-Fi calibration and recovery working.
 
 1. Download **`milkflint-jio6j01-1.0.0b11-r33553-be3d18fc70-mediatek-filogic-jiorouter_ax6000-jidu6j01-squashfs-sysupgrade.bin`** from [**Releases**](https://github.com/Baibhav253/milkflint-jio6j01/releases/latest).
 2. *(Optional)* Verify SHA-256 on Windows PowerShell:
