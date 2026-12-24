@@ -126,19 +126,6 @@ With every optional package **and** Mesh installed on `/overlay`, the router kee
 
 ---
 
-## Build Configuration & `JIDU6J01` Changes
-
-| Area | Change |
-|---|---|
-| **Target** | Switched from `glinet_gl-mt6000` to `jiorouter_ax6000-jidu6j01` (`mt7986a-jiorouter-ax6000-jidu6j01.dts`). |
-| **Build Pipeline** | Runs `feeds update -a && feeds install -a` before `make defconfig` so `luci`, `luci-theme-bootstrap`, `luci-mod-admin-full`, and `luci-ssl` are always included; `CONFIG_ALL_KMODS` is disabled. |
-| **SQM Default** | [`99-jidu6j01-fixes`](files/etc/uci-defaults/99-jidu6j01-fixes) remaps `sqm.eth1.interface` from `eth1` to `wan` when `eth1` is absent. |
-| **APK Repositories** | [`99-jidu6j01-fixes`](files/etc/uci-defaults/99-jidu6j01-fixes) strips unreachable/untrusted `milkflint-packages.pages.dev` entries so `apk update` uses official OpenWrt `25.12.7` feeds cleanly. |
-| **AdGuard Home** | Configured with `memlimit '192'` MiB and `querylog_max_mb '32'` MiB in RAM (`/tmp/adguardhome`) to match `512 MB` RAM and reduce SPI-NAND writes. |
-| **Upstream Parity** | `milkflint/ui` and `milkflintd` remain unmodified for clean future syncs with `OddBlueDog/openwrt`. |
-
----
-
 ## Credits
 
 - **MilkFlint** (`milkflint-ui`, `milkflintd`, `milkflint-dns`, `mt76`, `cake_mq`): [OddBlueDog/openwrt](https://github.com/OddBlueDog/openwrt) (`milkflint-25.12`)
