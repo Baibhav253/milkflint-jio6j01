@@ -16,7 +16,7 @@
 
 ---
 
-This repository builds a ready-to-flash **`sysupgrade.bin`** of [MilkFlint](https://github.com/OddBlueDog/openwrt) (`milkflint-25.12`) specifically tuned for the **JioRouter AX6000 (`JIDU6J01`)**.
+This repository is an unofficial **`JIDU6J01`** build wrapper for [**OddBlueDog/openwrt** (MilkFlint)](https://github.com/OddBlueDog/openwrt) (`milkflint-25.12`). All MilkFlint UI, `milkflintd`, `milkflint-dns`, `mt76`, and `cake_mq` work belongs to **OddBlueDog** and the **OpenWrt** contributors — this repo only holds the `JIDU6J01` build config, first-boot fixes, and GitHub Actions workflow.
 
 Instead of bloating the base image, heavy optional services are left install-on-demand so you get a fast, clean router with **~85 MiB of free `/overlay`** and **~329 MB of available RAM** on first boot.
 
