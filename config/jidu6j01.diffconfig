@@ -1,0 +1,14 @@
+# Target overrides applied on top of milkflint/diffconfig for JioRouter AX6000 (JIDU6J01)
+CONFIG_TARGET_mediatek=y
+CONFIG_TARGET_mediatek_filogic=y
+CONFIG_TARGET_MULTI_PROFILE=y
+CONFIG_TARGET_PER_DEVICE_ROOTFS=y
+# CONFIG_TARGET_DEVICE_mediatek_filogic_DEVICE_glinet_gl-mt6000 is not set
+CONFIG_TARGET_DEVICE_mediatek_filogic_DEVICE_jiorouter_ax6000-jidu6j01=y
+
+# Skip building all unrelated kernel modules for faster CI builds
+# CONFIG_ALL_KMODS is not set
+
+# Branding
+CONFIG_VERSION_DIST="MilkFlint-Jio6J01"
+CONFIG_VERSION_HOME_URL="https://github.com/OddBlueDog/openwrt"
