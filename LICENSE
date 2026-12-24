@@ -1,0 +1,7 @@
+GNU GENERAL PUBLIC LICENSE
+Version 2, June 1991
+
+This repository provides build configuration and first-boot scripts for
+MilkFlint (https://github.com/OddBlueDog/openwrt) on JioRouter AX6000 (JIDU6J01).
+Licensed under GPL-2.0-only, matching OpenWrt and MilkFlint.
+See https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt for the full license text.
