@@ -54,7 +54,7 @@ This repository keeps the base image lean (**~85.3 MiB free `/overlay`**, **~329
 | **Wireless** | Dual-band Wi-Fi 6 AX6000 (`mt76`) |
 | **Memory** | `512 MB` DDR4 (`~329 MB` available on fresh boot) |
 | **Flash** | `256 MB` SPI-NAND (`90.0 MiB` `/overlay`, `~85.3 MiB` free) |
-| **Expansion / LED** | USB 3.0 · RGB status LED (`red`, `green`, `blue`) |
+| **Expansion / LED** | USB 2.0 · RGB status LED (`red`, `green`, `blue`) |
 
 ---
 
