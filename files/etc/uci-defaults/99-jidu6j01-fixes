@@ -1,0 +1,21 @@
+#!/bin/sh
+# JioRouter AX6000 (JIDU6J01) first-boot fixes for MilkFlint:
+# 1. Point default SQM queue at "wan" instead of Flint 2's "eth1".
+# 2. Remove broken/untrusted milkflint-packages.pages.dev entries so
+#    "apk update" runs cleanly against official OpenWrt 25.12.7 repos.
+
+if [ -f /etc/config/sqm ] && [ "$(uci -q get sqm.eth1.interface)" = "eth1" ]; then
+	if [ ! -e /sys/class/net/eth1 ] && [ -e /sys/class/net/wan ]; then
+		uci set sqm.eth1.interface='wan'
+		uci commit sqm
+	fi
+fi
+
+for f in /etc/apk/repositories /etc/apk/repositories.d/*.list; do
+	[ -f "$f" ] || continue
+	if grep -q 'milkflint-packages\.pages\.dev' "$f" 2>/dev/null; then
+		sed -i '/milkflint-packages\.pages\.dev/d' "$f"
+	fi
+done
+
+exit 0

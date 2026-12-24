@@ -49,12 +49,23 @@ jobs:
           restore-keys: |
             milkflint-dl-
 
-      - name: Apply JIDU6J01 config and RAM/NAND safety tuning
+      - name: Update and install feeds
         run: |
           cd "$OPENWRT_DIR"
-          # Start from upstream milkflint/diffconfig, swap target to JIDU6J01, disable ALL_KMODS
-          grep -v -E 'CONFIG_TARGET_DEVICE_mediatek_filogic_DEVICE_glinet_gl-mt6000|CONFIG_ALL_KMODS|CONFIG_VERSION_DIST=' milkflint/diffconfig > .config
+          ./scripts/feeds update -a
+          ./scripts/feeds install -a
+
+      - name: Apply JIDU6J01 config, uci-defaults, and RAM/NAND safety tuning
+        run: |
+          cd "$OPENWRT_DIR"
+          # Start from upstream milkflint/diffconfig, strip overridden keys, append JIDU6J01 config
+          grep -v -E 'CONFIG_TARGET_DEVICE_mediatek_filogic_DEVICE_glinet_gl-mt6000|CONFIG_ALL_KMODS|CONFIG_VERSION_DIST=|CONFIG_PACKAGE_tailscale=|CONFIG_PACKAGE_openvpn-openssl=|CONFIG_PACKAGE_ddns-scripts|CONFIG_PACKAGE_usteer=|CONFIG_PACKAGE_mesh11sd=|CONFIG_PACKAGE_samba4-server=|CONFIG_PACKAGE_minidlna=' milkflint/diffconfig > .config
           cat ../config/jidu6j01.diffconfig >> .config
+
+          # Copy JIDU6J01 first-boot fixes (SQM eth1->wan, remove broken milkflint-packages.pages.dev repo)
+          mkdir -p files/etc/uci-defaults
+          cp ../files/etc/uci-defaults/99-jidu6j01-fixes files/etc/uci-defaults/99-jidu6j01-fixes
+          chmod 755 files/etc/uci-defaults/99-jidu6j01-fixes
 
           # Tune AdGuard Home memory & RAM query-log cap for JIDU6J01 (512 MB RAM, 256 MB SPI-NAND)
           AGH_CFG=package/milkflint/adguardhome/files/adguardhome.config
@@ -64,17 +75,12 @@ jobs:
             grep -E "memlimit|querylog_max_mb|work_dir" "$AGH_CFG"
           fi
 
-      - name: Update and install feeds
-        run: |
-          cd "$OPENWRT_DIR"
-          ./scripts/feeds update -a
-          ./scripts/feeds install -a
-
       - name: Generate final .config and download sources
         run: |
           cd "$OPENWRT_DIR"
           make defconfig
-          grep -E 'jiorouter_ax6000-jidu6j01|glinet_gl-mt6000|ALL_KMODS|milkflint-' .config | head -n 30
+          echo "=== VERIFY SELECTED TARGET & PACKAGES ==="
+          grep -E 'jiorouter_ax6000-jidu6j01|glinet_gl-mt6000|ALL_KMODS|CONFIG_PACKAGE_luci=|CONFIG_PACKAGE_luci-theme-bootstrap=|CONFIG_PACKAGE_luci-mod-admin-full=|CONFIG_PACKAGE_milkflint-|CONFIG_PACKAGE_tailscale' .config | head -n 40
           make download -j$(nproc)
           find dl -size -1024c -exec ls -l {} \; -delete || true
 
