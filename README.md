@@ -93,6 +93,17 @@ sysupgrade /tmp/milkflint-jio6j01-*-jiorouter_ax6000-jidu6j01-squashfs-sysupgrad
 
 SSH disconnects during flash — this is normal. Wait **2–3 minutes** for reboot.
 
+### 4. First Boot
+
+1. Connect a cable into any LAN port (**`lan1`–`lan4`**), or join the default open **`MilkFlint`** Wi-Fi network.
+2. Open **`http://192.168.1.1/`** — sign in with an **empty password**, then set one under **System → Admin Password**.
+3. Open **Wi-Fi** to set your country code (e.g., `IN`) and enable **WPA2/WPA3** encryption on both `2.4 GHz` and `5 GHz`.
+4. **Open LuCI** is available anytime from the bottom of the left sidebar.
+
+### 5. Going Back to Official OpenWrt
+
+Download the official OpenWrt `25.12.x` `jiorouter_ax6000-jidu6j01-squashfs-sysupgrade.bin`, upload it via **System → Backup / Flash Firmware → Flash image** (or **System → Upgrade → A file of your own**), and **uncheck Keep settings**.
+
 ---
 
 ## Optional Packages (SSH)
