@@ -32,6 +32,19 @@ This repository keeps the base image lean (**~85.3 MiB free `/overlay`**, **~329
 
 ---
 
+## Supported Models
+
+| Model | Status |
+|---|---|
+| `JioRouter AX6000 JIDU6J01` | Supported |
+| `JioRouter AX6000 JIDU6201` | Supported |
+| `JioRouter AX6000 JIDU6401` | Supported |
+| `JioRouter AX6000 JIDU6601` | Supported |
+| `JioRouter AX6000 JIDU6701` | Supported |
+| `JioRouter AX6000 JIDU6101` | **Not supported — do not flash** |
+
+---
+
 ## Hardware Specifications
 
 | Component | `JIDU6J01` |
