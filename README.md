@@ -68,9 +68,9 @@ Expected (`v1.0.0b11-r2`):
 
 ### 2. Flash via Web UI
 
-| Currently on | Where to go | Action |
+| Switch | Where to go | Action |
 |---|---|---|
-| **Official OpenWrt** | **System → Backup / Flash Firmware → Flash image** | Upload the MilkFlint `.bin` · **uncheck** Keep settings · flash |
+| **Official OpenWrt → MilkFlint** | **System → Backup / Flash Firmware → Flash image** | Upload the MilkFlint `.bin` · **uncheck** Keep settings · flash |
 | **MilkFlint → Official OpenWrt** | **System → Upgrade → A file of your own** | Upload official OpenWrt `.bin` · **uncheck** Keep settings · flash |
 
 Wait **2–3 minutes** without removing power. Open **`http://192.168.1.1/`** and set an admin password under **System → Admin Password** (blank on fresh install).
