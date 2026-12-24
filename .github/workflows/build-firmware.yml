@@ -44,10 +44,12 @@ jobs:
       - name: Restore OpenWrt download cache
         uses: actions/cache@v4
         with:
-          path: openwrt/dl
-          key: milkflint-dl-${{ hashFiles('openwrt/feeds.conf.default', 'openwrt/milkflint/diffconfig', 'config/jidu6j01.diffconfig') }}
+          path: |
+            openwrt/dl
+            !openwrt/dl/go-mod-cache
+          key: milkflint-dl-v2-${{ hashFiles('openwrt/feeds.conf.default', 'openwrt/milkflint/diffconfig', 'config/jidu6j01.diffconfig') }}
           restore-keys: |
-            milkflint-dl-
+            milkflint-dl-v2-
 
       - name: Update and install feeds
         run: |
