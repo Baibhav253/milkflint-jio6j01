@@ -65,9 +65,13 @@ jobs:
           path: |
             openwrt/dl
             !openwrt/dl/go-mod-cache
-          key: milkflint-dl-v2-${{ hashFiles('openwrt/feeds.conf.default', 'openwrt/milkflint/diffconfig', 'config/jidu6j01.diffconfig') }}
+            !openwrt/dl/go-mod-cache/**
+          key: milkflint-dl-v3-${{ hashFiles('openwrt/feeds.conf.default', 'openwrt/milkflint/diffconfig', 'config/jidu6j01.diffconfig') }}
           restore-keys: |
-            milkflint-dl-v2-
+            milkflint-dl-v3-
+
+      - name: Clean Go module cache so dnsproxy fetches cleanly
+        run: rm -rf "$OPENWRT_DIR/dl/go-mod-cache"
 
       - name: Update and install feeds
         run: |
