@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   build:
-    name: Build sysupgrade.bin (jiorouter_ax6000-jidu6j01)
+    name: Build sysupgrade.bin (JIDU6J01 + JIDU6101)
     runs-on: ubuntu-24.04
     timeout-minutes: 300
 
@@ -82,7 +82,7 @@ jobs:
           cd "$OPENWRT_DIR"
           make defconfig
           echo "=== VERIFY SELECTED TARGET & PACKAGES ==="
-          grep -E 'jiorouter_ax6000-jidu6j01|glinet_gl-mt6000|ALL_KMODS|CONFIG_PACKAGE_luci=|CONFIG_PACKAGE_luci-theme-bootstrap=|CONFIG_PACKAGE_luci-mod-admin-full=|CONFIG_PACKAGE_milkflint-|CONFIG_PACKAGE_tailscale' .config | head -n 40
+          grep -E 'jiorouter_ax6000-jidu6j01|jiorouter_ax6000-jidu6101|glinet_gl-mt6000|ALL_KMODS|CONFIG_PACKAGE_luci=|CONFIG_PACKAGE_luci-theme-bootstrap=|CONFIG_PACKAGE_luci-mod-admin-full=|CONFIG_PACKAGE_milkflint-|CONFIG_PACKAGE_tailscale' .config | head -n 40
           make download -j$(nproc)
           find dl -size -1024c -exec ls -l {} \; -delete || true
 
@@ -94,7 +94,7 @@ jobs:
       - name: Collect sysupgrade.bin and SHA256SUMS
         run: |
           mkdir -p out
-          find "$OPENWRT_DIR/bin/targets/mediatek/filogic" -type f -name '*jiorouter_ax6000-jidu6j01-squashfs-sysupgrade.bin' -exec cp {} out/ \;
+          find "$OPENWRT_DIR/bin/targets/mediatek/filogic" -type f -name '*jiorouter_ax6000-*-squashfs-sysupgrade.bin' -exec cp {} out/ \;
           ls -lh out/
           if [ -z "$(ls -A out/)" ]; then
             echo "ERROR: sysupgrade.bin not found!"

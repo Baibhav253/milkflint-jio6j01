@@ -41,7 +41,7 @@ This repository keeps the base image lean (**~85.3 MiB free `/overlay`**, **~329
 | `JioRouter AX6000 JIDU6401` | Supported |
 | `JioRouter AX6000 JIDU6601` | Supported |
 | `JioRouter AX6000 JIDU6701` | Supported |
-| `JioRouter AX6000 JIDU6101` | **Not supported — do not flash** |
+| `JioRouter AX6000 JIDU6101` | Supported |
 
 ---
 
@@ -110,7 +110,7 @@ SSH disconnects during flash — this is normal. Wait **2–3 minutes** for rebo
 
 1. Connect a cable into any LAN port (**`lan1`–`lan4`**), or join the default open **`MilkFlint`** Wi-Fi network.
 2. Open **`http://192.168.1.1/`** — sign in with an **empty password**, then set one under **System → Admin Password**.
-3. Open **Wi-Fi** to set your country code (e.g., `IN`) and enable **WPA2/WPA3** encryption on both `2.4 GHz` and `5 GHz`.
+3. Open **Wi-Fi** — both `2.4 GHz` and `5 GHz` start enabled with country code **`IN`** (`MilkFlint`), so set your **WPA2/WPA3** password.
 4. **Open LuCI** is available anytime from the bottom of the left sidebar.
 
 ### 5. Going Back to Official OpenWrt

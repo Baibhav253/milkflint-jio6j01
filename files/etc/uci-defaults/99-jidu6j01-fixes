@@ -1,8 +1,10 @@
 #!/bin/sh
-# JioRouter AX6000 (JIDU6J01) first-boot fixes for MilkFlint:
+# JioRouter AX6000 (JIDU6J01 / JIDU6101) first-boot defaults for MilkFlint:
 # 1. Point default SQM queue at "wan" instead of Flint 2's "eth1".
 # 2. Remove broken/untrusted milkflint-packages.pages.dev entries so
 #    "apk update" runs cleanly against official OpenWrt 25.12.7 repos.
+# 3. Set Wi-Fi country code to India (IN) and ensure both 2.4 GHz and 5 GHz
+#    radios are enabled on first boot so users can connect over Wi-Fi right away.
 
 if [ -f /etc/config/sqm ] && [ "$(uci -q get sqm.eth1.interface)" = "eth1" ]; then
 	if [ ! -e /sys/class/net/eth1 ] && [ -e /sys/class/net/wan ]; then
@@ -17,5 +19,26 @@ for f in /etc/apk/repositories /etc/apk/repositories.d/*.list; do
 		sed -i '/milkflint-packages\.pages\.dev/d' "$f"
 	fi
 done
+
+if [ -f /etc/config/wireless ]; then
+	changed=0
+	for r in $(uci -q show wireless | sed -n "s/^wireless\.\([^.=]*\)=wifi-device$/\1/p"); do
+		if [ -z "$(uci -q get wireless.$r.country)" ]; then
+			uci set wireless.$r.country='IN'
+			changed=1
+		fi
+		if [ "$(uci -q get wireless.$r.disabled)" != "0" ]; then
+			uci set wireless.$r.disabled='0'
+			changed=1
+		fi
+	done
+	for iface in $(uci -q show wireless | sed -n "s/^wireless\.\([^.=]*\)=wifi-iface$/\1/p"); do
+		if [ "$(uci -q get wireless.$iface.disabled)" != "0" ]; then
+			uci set wireless.$iface.disabled='0'
+			changed=1
+		fi
+	done
+	[ "$changed" = "1" ] && uci commit wireless
+fi
 
 exit 0
