@@ -3,6 +3,7 @@ name: Build MilkFlint JIDU6J01 Firmware
 on:
   push:
     branches: [ main ]
+    tags: [ 'milkflint-*' ]
   workflow_dispatch:
 
 concurrency:
@@ -10,7 +11,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -27,6 +28,23 @@ jobs:
 
       - name: Checkout build repo
         uses: actions/checkout@v4
+
+      - name: Determine release version
+        id: version
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/milkflint-* ]]; then
+            VER="${GITHUB_REF#refs/tags/milkflint-}"
+            TAG="${GITHUB_REF#refs/tags/}"
+            IS_RELEASE="true"
+          else
+            VER=""
+            TAG=""
+            IS_RELEASE="false"
+          fi
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "is_release=$IS_RELEASE" >> "$GITHUB_OUTPUT"
+          echo "Detected version='$VER' tag='$TAG' is_release='$IS_RELEASE'"
 
       - name: Install OpenWrt build dependencies
         run: |
@@ -57,17 +75,54 @@ jobs:
           ./scripts/feeds update -a
           ./scripts/feeds install -a
 
-      - name: Apply JIDU6J01 config, uci-defaults, and RAM/NAND safety tuning
+      - name: Apply JIDU6J01 config, updater redirect, release key, and tuning
+        env:
+          BUILD_VERSION: ${{ steps.version.outputs.version }}
         run: |
           cd "$OPENWRT_DIR"
           # Start from upstream milkflint/diffconfig, strip overridden keys, append JIDU6J01 config
-          grep -v -E 'CONFIG_TARGET_DEVICE_mediatek_filogic_DEVICE_glinet_gl-mt6000|CONFIG_ALL_KMODS|CONFIG_VERSION_DIST=|CONFIG_PACKAGE_tailscale=|CONFIG_PACKAGE_openvpn-openssl=|CONFIG_PACKAGE_ddns-scripts|CONFIG_PACKAGE_usteer=|CONFIG_PACKAGE_mesh11sd=|CONFIG_PACKAGE_samba4-server=|CONFIG_PACKAGE_minidlna=' milkflint/diffconfig > .config
+          STRIP_RE='CONFIG_TARGET_DEVICE_mediatek_filogic_DEVICE_glinet_gl-mt6000|CONFIG_ALL_KMODS|CONFIG_VERSION_DIST=|CONFIG_PACKAGE_tailscale=|CONFIG_PACKAGE_openvpn-openssl=|CONFIG_PACKAGE_ddns-scripts|CONFIG_PACKAGE_usteer=|CONFIG_PACKAGE_mesh11sd=|CONFIG_PACKAGE_samba4-server=|CONFIG_PACKAGE_minidlna='
+          if [ -n "$BUILD_VERSION" ]; then
+            STRIP_RE="${STRIP_RE}|CONFIG_VERSION_NUMBER="
+          fi
+          grep -v -E "$STRIP_RE" milkflint/diffconfig > .config
           cat ../config/jidu6j01.diffconfig >> .config
+          if [ -n "$BUILD_VERSION" ]; then
+            echo "CONFIG_VERSION_NUMBER=\"${BUILD_VERSION}\"" >> .config
+          fi
 
-          # Copy JIDU6J01 first-boot fixes (SQM eth1->wan, remove broken milkflint-packages.pages.dev repo)
+          # Copy JIDU6J01 first-boot fixes (SQM eth1->wan, remove broken milkflint-packages.pages.dev repo, IN Wi-Fi defaults)
           mkdir -p files/etc/uci-defaults
           cp ../files/etc/uci-defaults/99-jidu6j01-fixes files/etc/uci-defaults/99-jidu6j01-fixes
           chmod 755 files/etc/uci-defaults/99-jidu6j01-fixes
+
+          # Redirect milkflintd release updater to Baibhav253/milkflint-jio6j01
+          REL_RS=milkflint/rust/crates/milkflint-system/src/upgrade/releases.rs
+          if [ ! -f "$REL_RS" ]; then
+            echo "ERROR: $REL_RS not found!"
+            exit 1
+          fi
+          sed -i \
+            -e 's|OddBlueDog/openwrt|Baibhav253/milkflint-jio6j01|g' \
+            -e 's|milkflint-{name}-|milkflint-jio6j01-{name}-|g' \
+            -e 's|Some("MilkFlint")|Some("MilkFlint-Jio6J01")|g' \
+            "$REL_RS"
+          echo "=== VERIFY UPDATER PATCH ==="
+          grep -n -E 'Baibhav253/milkflint-jio6j01|milkflint-jio6j01-\{name\}-|Some\("MilkFlint-Jio6J01"\)' "$REL_RS"
+
+          # Fail fast if any expected patch line is missing
+          grep -q 'Baibhav253/milkflint-jio6j01/releases?per_page=10' "$REL_RS"
+          grep -q 'Baibhav253/milkflint-jio6j01/releases/download/' "$REL_RS"
+          grep -q 'Baibhav253/milkflint-jio6j01/releases/tag/' "$REL_RS"
+          grep -q 'milkflint-jio6j01-{name}-' "$REL_RS"
+          grep -q 'Some("MilkFlint-Jio6J01")' "$REL_RS"
+
+          # Install our release-signing public key for usign verification
+          KEY_DIR=package/milkflint/milkflint-daemon/files/release-keys
+          rm -rf "$KEY_DIR"
+          mkdir -p "$KEY_DIR"
+          cp ../release-keys/* "$KEY_DIR/"
+          ls -la "$KEY_DIR/"
 
           # Tune AdGuard Home memory & RAM query-log cap for JIDU6J01 (512 MB RAM, 256 MB SPI-NAND)
           AGH_CFG=package/milkflint/adguardhome/files/adguardhome.config
@@ -82,16 +137,18 @@ jobs:
           cd "$OPENWRT_DIR"
           make defconfig
           echo "=== VERIFY SELECTED TARGET & PACKAGES ==="
-          grep -E 'jiorouter_ax6000-jidu6j01|jiorouter_ax6000-jidu6101|glinet_gl-mt6000|ALL_KMODS|CONFIG_PACKAGE_luci=|CONFIG_PACKAGE_luci-theme-bootstrap=|CONFIG_PACKAGE_luci-mod-admin-full=|CONFIG_PACKAGE_milkflint-|CONFIG_PACKAGE_tailscale' .config | head -n 40
+          grep -E 'jiorouter_ax6000-jidu6j01|jiorouter_ax6000-jidu6101|glinet_gl-mt6000|ALL_KMODS|CONFIG_VERSION_NUMBER|CONFIG_VERSION_DIST|CONFIG_PACKAGE_luci=|CONFIG_PACKAGE_luci-theme-bootstrap=|CONFIG_PACKAGE_luci-mod-admin-full=|CONFIG_PACKAGE_milkflint-|CONFIG_PACKAGE_tailscale' .config | head -n 40
           make download -j$(nproc)
           find dl -size -1024c -exec ls -l {} \; -delete || true
 
-      - name: Compile MilkFlint firmware for JIDU6J01
+      - name: Compile MilkFlint firmware for JIDU6J01 & JIDU6101
         run: |
           cd "$OPENWRT_DIR"
           make -j$(nproc) || make -j1 V=s
 
-      - name: Collect sysupgrade.bin and SHA256SUMS
+      - name: Collect sysupgrade.bin, generate checksums, and sign with usign
+        env:
+          USIGN_SECRET_KEY: ${{ secrets.USIGN_SECRET_KEY }}
         run: |
           mkdir -p out
           find "$OPENWRT_DIR/bin/targets/mediatek/filogic" -type f -name '*jiorouter_ax6000-*-squashfs-sysupgrade.bin' -exec cp {} out/ \;
@@ -101,7 +158,36 @@ jobs:
             find "$OPENWRT_DIR/bin/targets" -maxdepth 4 -ls
             exit 1
           fi
-          (cd out && sha256sum *.bin > SHA256SUMS && cat SHA256SUMS)
+
+          USIGN_BIN="$OPENWRT_DIR/staging_dir/host/bin/usign"
+          if [ ! -x "$USIGN_BIN" ]; then
+            echo "ERROR: host usign binary not found at $USIGN_BIN"
+            exit 1
+          fi
+
+          cd out
+          sha256sum *.bin > SHA256SUMS
+          cat SHA256SUMS
+
+          for bin in *.bin; do
+            sha256sum "$bin" > "${bin}.sha256"
+            cat "${bin}.sha256"
+          done
+
+          if [ -n "$USIGN_SECRET_KEY" ]; then
+            SEC_FILE="$(mktemp)"
+            printf '%s\n' "$USIGN_SECRET_KEY" > "$SEC_FILE"
+            trap 'rm -f "$SEC_FILE"' EXIT
+            for bin in *.bin; do
+              "$USIGN_BIN" -S -m "${bin}.sha256" -s "$SEC_FILE" -x "${bin}.sha256.sig"
+              "$USIGN_BIN" -V -q -m "${bin}.sha256" -x "${bin}.sha256.sig" -P ../release-keys
+              echo "Signed and verified: ${bin}.sha256.sig"
+            done
+          else
+            echo "WARNING: USIGN_SECRET_KEY secret is not set; skipping .sha256.sig generation."
+          fi
+
+          ls -lh
 
       - name: Upload firmware artifact
         uses: actions/upload-artifact@v4
@@ -109,3 +195,13 @@ jobs:
           name: milkflint-jiorouter-ax6000-jidu6j01
           path: out/*
           retention-days: 30
+
+      - name: Publish GitHub Release
+        if: steps.version.outputs.is_release == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: MilkFlint JioRouter AX6000 ${{ steps.version.outputs.version }}
+          prerelease: ${{ contains(steps.version.outputs.version, 'a') || contains(steps.version.outputs.version, 'b') }}
+          generate_release_notes: true
+          files: out/*
