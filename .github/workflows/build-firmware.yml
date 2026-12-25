@@ -1,4 +1,4 @@
-name: Build MilkFlint JIDU6J01 Firmware
+name: Build MilkFlint JIDU6J01 + JIDU6101 Firmware
 
 on:
   push:
@@ -196,7 +196,7 @@ jobs:
       - name: Upload firmware artifact
         uses: actions/upload-artifact@v4
         with:
-          name: milkflint-jiorouter-ax6000-jidu6j01
+          name: milkflint-jiorouter-ax6000-jidu6j01-jidu6101
           path: out/*
           retention-days: 30
 
