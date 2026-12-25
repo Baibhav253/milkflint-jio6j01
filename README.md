@@ -2,7 +2,7 @@
 
 # JioRouter AX6000 · MilkFlint
 
-**OpenWrt `25.12.7` firmware configuration for the JioRouter AX6000 (`JIDU6J01`)**
+**OpenWrt `25.12.7` firmware configuration for the JioRouter AX6000 (`JIDU6J01` & `JIDU6101`)**
 
 [Latest Release](https://github.com/Baibhav253/milkflint-jio6j01/releases/latest) · [Build Workflow](https://github.com/Baibhav253/milkflint-jio6j01/actions) · [Upstream MilkFlint](https://github.com/OddBlueDog/openwrt)
 
@@ -16,7 +16,7 @@
 
 ---
 
-Custom `JIDU6J01` build configuration for [**OddBlueDog/openwrt** (MilkFlint)](https://github.com/OddBlueDog/openwrt) (`milkflint-25.12`, OpenWrt `25.12.7` `r33553-be3d18fc70`). All firmware code, `milkflintd`, `milkflint-dns`, `mt76` patches, `cake_mq`, and web UI belong to **OddBlueDog** and the **OpenWrt** project.
+Custom JioRouter AX6000 (`JIDU6J01` & `JIDU6101`) build configuration for [**OddBlueDog/openwrt** (MilkFlint)](https://github.com/OddBlueDog/openwrt) (`milkflint-25.12`, OpenWrt `25.12.7` `r33553-be3d18fc70`). All firmware code, `milkflintd`, `milkflint-dns`, `mt76` patches, `cake_mq`, and web UI belong to **OddBlueDog** and the **OpenWrt** project.
 
 This repository keeps the base image lean (**~85.3 MiB free `/overlay`**, **~329 MB available RAM**) by baking in core services and **LuCI**, while leaving heavier optional packages install-on-demand via `apk`.
 
@@ -28,7 +28,7 @@ This repository keeps the base image lean (**~85.3 MiB free `/overlay`**, **~329
 |---|---|
 | **1. MilkFlint Web UI & Built-in LuCI**<br>Modern React UI served at `/` backed by the Rust `milkflintd` daemon (35 workers), `Ctrl+K` quick search, light/dark themes, and full **LuCI** (`bootstrap`, `admin-full`, `luci-ssl`) ready under **Open LuCI**. | **2. Wi-Fi 6 (`mt76`) & Diagnostics**<br>Dual-band AX6000 powered by MilkFlint's forked `mt76` driver with 5 GHz stability, block-ack, and DFS fixes. Includes Wi-Fi scan, DFS radar scan, and multi-device **Test bench** (latency under load, jitter, DNS, CPU). |
 | **3. `cake_mq` Smart Queue & Steering**<br>`sqm-scripts` and `kmod-sched-cake` pre-installed with the default queue mapped to **`wan`**. Multi-core packet steering (RPS) active out of the box, plus a one-click **Hardware offloading (WED)** toggle in the UI. | **4. AdGuard Home & Encrypted DNS**<br>Pre-installed **AdGuard Home** tuned for `512 MB` RAM (`memlimit 192M`, query log in RAM at `/tmp/adguardhome` capped at `32M`), alongside **`milkflint-dns`** and **`dnsproxy`** for DoH/DoT. |
-| **5. Security, Multi-WAN & Accounting**<br>Kernel `nftables` IP blocking via **`banip`**, **`mwan3`** multi-WAN failover/load-balancing, **`miniupnpd-nftables`**, **`nlbwmon`** per-device traffic history, and USB storage support via `block-mount`. | **6. Lean SPI-NAND Footprint**<br>Sized for the `JIDU6J01`'s `256 MB` SPI-NAND: `~85.3 MiB` free `/overlay` on fresh boot. Optional extras (`tailscale`, `openvpn-openssl`, `ddns-scripts`, `usteer`, `samba4-server`, `minidlna`, `mesh11sd`) install cleanly with `apk`. |
+| **5. Security, Multi-WAN & Accounting**<br>Kernel `nftables` IP blocking via **`banip`**, **`mwan3`** multi-WAN failover/load-balancing, **`miniupnpd-nftables`**, **`nlbwmon`** per-device traffic history, and USB storage support via `block-mount`. | **6. Lean SPI-NAND Footprint**<br>Sized for the JioRouter AX6000's `256 MB` SPI-NAND (`JIDU6J01` & `JIDU6101`): `~85.3 MiB` free `/overlay` on fresh boot. Optional extras (`tailscale`, `openvpn-openssl`, `ddns-scripts`, `usteer`, `samba4-server`, `minidlna`, `mesh11sd`) install cleanly with `apk`. |
 
 ---
 
@@ -47,7 +47,7 @@ This repository keeps the base image lean (**~85.3 MiB free `/overlay`**, **~329
 
 ## Hardware Specifications
 
-| Component | `JIDU6J01` |
+| Component | JioRouter AX6000 (`JIDU6J01` / `JIDU6101`) |
 |---|---|
 | **SoC / CPU** | MediaTek `MT7986A` (quad-core Cortex-A53) |
 | **Switch & Ports** | `MT7531` · `1× 1G WAN` (`wan`) + `4× 1G LAN` (`lan1`–`lan4`) |
@@ -62,7 +62,9 @@ This repository keeps the base image lean (**~85.3 MiB free `/overlay`**, **~329
 
 ### 1. Download & Verify
 
-Download **`milkflint-jio6j01-1.0.0b11-r33553-be3d18fc70-mediatek-filogic-jiorouter_ax6000-jidu6j01-squashfs-sysupgrade.bin`** and `SHA256SUMS` from [**Releases**](https://github.com/Baibhav253/milkflint-jio6j01/releases/latest).
+Download the matching `.bin` for your router model and `SHA256SUMS` from [**Releases**](https://github.com/Baibhav253/milkflint-jio6j01/releases/latest):
+- **`JIDU6J01`** *(also 6201 / 6401 / 6601 / 6701)*: `milkflint-jio6j01-1.0.0b12-r33553-be3d18fc70-mediatek-filogic-jiorouter_ax6000-jidu6j01-squashfs-sysupgrade.bin`
+- **`JIDU6101`**: `milkflint-jio6j01-1.0.0b12-r33553-be3d18fc70-mediatek-filogic-jiorouter_ax6000-jidu6101-squashfs-sysupgrade.bin`
 
 **Verify SHA-256 (Windows PowerShell):**
 ```powershell
@@ -74,9 +76,10 @@ Get-FileHash .\milkflint-jio6j01-*.bin -Algorithm SHA256
 sha256sum -c SHA256SUMS
 ```
 
-Expected (`v1.0.0b11-r2`):
+Expected (`milkflint-1.0.0b12`):
 ```text
-457a9c5015b4188f92729fcfa114e916e0a171373e92f931cfd362f8795fb877
+9001d06cf7e5a67ad463e8cc752322d73fd369a253bb4ff9a38566653d5610ef  ...jidu6j01-squashfs-sysupgrade.bin
+96c52f051c49a333635559567bb40c1d0a4713a63dbcdf4371edeb7d6cc32bdf  ...jidu6101-squashfs-sysupgrade.bin
 ```
 
 ### 2. Flash via Web UI
@@ -90,13 +93,13 @@ Wait **2–3 minutes** without removing power. Open **`http://192.168.1.1/`** an
 
 ### 3. Flash via SSH *(optional)*
 
-**Clean install (from stock OpenWrt or another firmware):**
+**Clean install (replace `<model>` with `jidu6j01` or `jidu6101`):**
 ```sh
-scp -O milkflint-jio6j01-*-jiorouter_ax6000-jidu6j01-squashfs-sysupgrade.bin root@192.168.1.1:/tmp/
+scp -O milkflint-jio6j01-*-jiorouter_ax6000-<model>-squashfs-sysupgrade.bin root@192.168.1.1:/tmp/
 ssh root@192.168.1.1
-cat /tmp/sysinfo/board_name    # must print: jiorouter,ax6000-jidu6j01
-sysupgrade -T /tmp/milkflint-jio6j01-*-jiorouter_ax6000-jidu6j01-squashfs-sysupgrade.bin
-sysupgrade -n /tmp/milkflint-jio6j01-*-jiorouter_ax6000-jidu6j01-squashfs-sysupgrade.bin
+cat /tmp/sysinfo/board_name    # jiorouter,ax6000-jidu6j01 or jiorouter,ax6000-jidu6101
+sysupgrade -T /tmp/milkflint-jio6j01-*-jiorouter_ax6000-<model>-squashfs-sysupgrade.bin
+sysupgrade -n /tmp/milkflint-jio6j01-*-jiorouter_ax6000-<model>-squashfs-sysupgrade.bin
 ```
 
 **Upgrade keeping settings (from an older `MilkFlint-Jio6J01` build):**
